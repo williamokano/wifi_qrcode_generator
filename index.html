@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make a printable QR code that connects guests to your WiFi. Everything stays in your browser.">
+  <title>WiFi QR code maker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -46 100 92'%3E%3Cpath d='M-44-10A62 62 0 0 1 44-10M-27 8A38 38 0 0 1 27 8' fill='none' stroke='%231746a2' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cy='28' r='11' fill='%231746a2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>WiFi QR code maker</h1>
+      <p>Guests scan it and join your network, with no password to type. Your details stay in this browser and are never sent or saved.</p>
+    </header>
+
+    <form id="form" autocomplete="off" novalidate>
+      <section>
+        <h2>Your network</h2>
+        <div class="field">
+          <label for="ssid">Network name (SSID)</label>
+          <input id="ssid" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="ssid-error">
+          <p class="error" id="ssid-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="security">Security type</label>
+          <select id="security">
+            <option value="WPA">WPA / WPA2 / WPA3 (most networks)</option>
+            <option value="WEP">WEP (old routers)</option>
+            <option value="nopass">None (open network)</option>
+          </select>
+        </div>
+        <div class="field" id="password-field">
+          <label for="password">Password</label>
+          <div class="with-button">
+            <input id="password" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="password-error">
+            <button type="button" id="toggle-password" aria-controls="password">Show</button>
+          </div>
+          <p class="error" id="password-error" role="alert"></p>
+        </div>
+        <label class="check"><input id="hidden" type="checkbox"> This network is hidden</label>
+      </section>
+
+      <section>
+        <h2>Design</h2>
+        <div class="tabs" role="radiogroup" aria-label="Design source">
+          <label><input type="radio" name="mode" value="frame" checked><span>Ready-made</span></label>
+          <label><input type="radio" name="mode" value="custom"><span>Upload your own</span></label>
+        </div>
+
+        <div id="frame-options">
+          <div id="frames" role="radiogroup" aria-label="Frame"></div>
+          <div class="field" id="caption-field">
+            <label for="caption">Text on the frame</label>
+            <input id="caption" type="text" maxlength="40" value="Scan me!">
+          </div>
+        </div>
+
+        <div id="custom-options" hidden>
+          <label id="drop" class="drop">
+            <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+            <strong id="file-name">Choose an image or drop it here</strong>
+            <span>PNG, JPG, WebP or SVG. The QR code is printed in the middle of it.</span>
+          </label>
+          <p class="error" id="file-error" role="alert"></p>
+          <div id="place-options" hidden>
+            <div class="field">
+              <label for="qr-size">QR code size</label>
+              <input id="qr-size" type="range" min="15" max="100" value="50">
+            </div>
+            <p class="hint">Drag the QR code in the preview to move it, or select the preview and use the arrow keys. <button type="button" class="link" id="center">Put it back in the middle</button></p>
+          </div>
+        </div>
+
+        <div class="colors">
+          <label id="frame-color-field"><input id="frame-color" type="color" value="#000000"> Frame colour</label>
+          <label><input id="qr-color" type="color" value="#000000"> QR code colour</label>
+        </div>
+        <p class="warning" id="color-warning" role="status"></p>
+        <label class="check"><input id="credentials" type="checkbox"> Also print the network name and password as text</label>
+      </section>
+
+      <section>
+        <h2>Print size</h2>
+        <div class="print-layout">
+          <div>
+            <div class="pair">
+              <div class="field">
+                <label for="paper">Paper</label>
+                <select id="paper"></select>
+              </div>
+              <div class="field">
+                <label for="orientation">Orientation</label>
+                <select id="orientation">
+                  <option value="portrait">Portrait</option>
+                  <option value="landscape">Landscape</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="width">Design width (cm)</label>
+              <div class="with-button">
+                <input id="width-range" type="range" step="0.1" aria-label="Design width in cm">
+                <input id="width" type="number" step="0.1" inputmode="decimal">
+              </div>
+            </div>
+            <p class="hint" id="size-info"></p>
+            <p class="warning" id="size-warning" role="status"></p>
+            <button type="button" class="link" id="fill-page">Fill the page</button>
+          </div>
+          <div class="sheet-holder"><div id="sheet" aria-hidden="true"></div></div>
+        </div>
+      </section>
+    </form>
+
+    <aside>
+      <div id="preview" role="img" aria-label="Preview of your QR code design"></div>
+      <p id="status" role="status"></p>
+      <div class="actions">
+        <button type="button" class="primary" id="pdf">Download PDF</button>
+        <button type="button" id="print">Print</button>
+        <button type="button" id="png">PNG</button>
+        <button type="button" id="svg">SVG</button>
+      </div>
+    </aside>
+  </main>
+  <div id="print-area"></div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/wifi.js"></script>
+  <script src="js/frames.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

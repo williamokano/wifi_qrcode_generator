@@ -1,0 +1,12 @@
+{
+  "name": "wifi-qr-code-generator",
+  "private": true,
+  "description": "Static page that makes printable WiFi QR codes. The dependencies are only for the tests.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "jsqr": "^1.4.0"
+  }
+}
